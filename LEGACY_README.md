@@ -138,6 +138,8 @@ All methods return a standardized dictionary:
 {"success": False, "error": "Error message", "status": 400}
 ```
 
+Non-2xx responses carry a `details` key when the API returns one, for example `{"success": False, "error": {...}, "status": 429, "details": {...}}`. Connector tokens get 429 `CONNECTOR_CAP_EXCEEDED` (`details["code"]`, with `cap`, `limit` and `retryAfterSeconds`) or 503 `CONNECTOR_CAP_UNAVAILABLE` (with `retryAfterSeconds`). Wait `details["retryAfterSeconds"]` before retrying.
+
 ## File Uploads
 
 The `landings` and `messages` domains support multipart file uploads:

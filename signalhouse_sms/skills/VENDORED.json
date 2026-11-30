@@ -1,6 +1,6 @@
 {
   "source": "agent-skills",
-  "ref": "v0.3.0",
+  "ref": "v0.4.0",
   "skills": [
     "signalhouse-10dlc",
     "signalhouse-advisor",
@@ -17,6 +17,6 @@
     "signalhouse-numbers/SKILL.md": "f996be53809ea2f90e49b32452f162eeff5369056e1f63e422b8fdb46d2896ff",
     "signalhouse-setup/SKILL.md": "ca87a6d71f3f82614b83ad283971385fc55c13c097b76595b1b85def235373ec",
     "signalhouse-sms/SKILL.md": "ec7ed8985ad590b0ab5d40c9ddb003eb8cbc566a1309ac5e330f570e0404ec42",
-    "signalhouse-webhooks/SKILL.md": "d16062e9e0a7cdda3c02aee485bd5114659405d00b1d635da1280db0179490a7"
+    "signalhouse-webhooks/SKILL.md": "4806f0cff0c05dee490103e1ba42de784bc270b3111da4d285784ea1ecbbed94"
   }
 }

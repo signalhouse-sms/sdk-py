@@ -156,12 +156,7 @@ class SignalHouseSDK:
                     data = response.text
                 return {"success": True, "data": data, "status": response.status_code}
             else:
-                try:
-                    error_data = response.json()
-                    error_message = error_data.get("message", error_data)
-                except (ValueError, requests.exceptions.JSONDecodeError):
-                    error_message = response.text or response.status_code
-                return {"success": False, "error": error_message, "status": response.status_code}
+                return self._error_response(response)
 
         except requests.exceptions.RequestException as e:
             return {"success": False, "error": str(e), "status": None}
@@ -218,15 +213,31 @@ class SignalHouseSDK:
                     data = response.text
                 return {"success": True, "data": data, "status": response.status_code}
             else:
-                try:
-                    error_data = response.json()
-                    error_message = error_data.get("message", error_data)
-                except (ValueError, requests.exceptions.JSONDecodeError):
-                    error_message = response.text or response.status_code
-                return {"success": False, "error": error_message, "status": response.status_code}
+                return self._error_response(response)
 
         except requests.exceptions.RequestException as e:
             return {"success": False, "error": str(e), "status": None}
+
+    @staticmethod
+    def _error_response(response: Any) -> dict[str, Any]:
+        """Build the standardized error dict for a non-2xx response.
+
+        Args:
+            response: The non-2xx HTTP response.
+
+        Returns:
+            A dict with keys: success (False), error, status, plus details when the JSON body is an object with a
+            details key (for example details["code"] and details["retryAfterSeconds"] on a connector cap response).
+        """
+        result: dict[str, Any] = {"success": False, "status": response.status_code}
+        try:
+            error_data = response.json()
+            result["error"] = error_data.get("message", error_data)
+            if isinstance(error_data, dict) and "details" in error_data:
+                result["details"] = error_data["details"]
+        except (ValueError, requests.exceptions.JSONDecodeError):
+            result["error"] = response.text or response.status_code
+        return result
 
     @staticmethod
     def _get_query_string(params: dict[str, Any]) -> str:
