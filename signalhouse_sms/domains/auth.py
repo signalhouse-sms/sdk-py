@@ -80,8 +80,9 @@ class Auth:
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
 
         Returns:
-            Standardized response dict: {"token": ...}, or {"mfaRequired": True, "challengeId": ..., ...}
-            when the account has 2FA on, or {"token": ..., "twoFactorSetupRequired": True} (a setup-only
+            Standardized response dict whose "data" is {"token": ..., "role": ...} (role is the signed-in
+            user's role, for feature-gating), or {"mfaRequired": True, "challengeId": ..., ...} when the account
+            has 2FA on, or {"token": ..., "role": ..., "twoFactorSetupRequired": True} (a setup-only
             session) when the user's group requires 2FA and they haven't turned it on.
         """
         body: dict[str, Any] = {"email": email, "password": password}

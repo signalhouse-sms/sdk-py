@@ -66,6 +66,7 @@ class Messages:
         billing_class: str | None = None,
         delivered_channel: str | None = None,
         is_test: bool | None = None,
+        include_total: bool | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -118,6 +119,7 @@ class Messages:
             billing_class: Filter by RCS billing class (RICH, RICH_MEDIA).
             delivered_channel: Filter by the channel that delivered an RCS message (rcs, sms, mms).
             is_test: True for RCS test messages only, False to leave them out.
+            include_total: When True, the response is ``{ data, total, page, limit, totalPages, totalExact, partial, countError }`` instead of the array. ``total`` is the number of messages the filters match, counted on the analytics mirror, which can trail the list by seconds, so totalExact is False, except with id, where it is True (total 1, or 0 when no message matches); it is None with ``countError`` "FILTER_NOT_COUNTABLE" when sender_phone_number or recipient_phone_number is set, or "COUNT_UNAVAILABLE" when the count could not run, and ``partial`` is True when start_date is before 2026-01-12, the first day the count covers.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -162,6 +164,7 @@ class Messages:
             "billingClass": billing_class,
             "deliveredChannel": delivered_channel,
             "isTest": None if is_test is None else str(is_test).lower(),
+            "includeTotal": None if include_total is None else str(include_total).lower(),
         })
         return self._sdk._request(
             f"/message{query_string}",
@@ -800,6 +803,7 @@ class Messages:
         region: str | list[str] | None = None,
         region_scopes: str | list[dict[str, Any]] | None = None,
         date_bounds: str | None = None,
+        include_total: bool | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -830,6 +834,7 @@ class Messages:
             date_bounds: Which contract binds start_date/end_date. "day": each bound is widened to its
                 whole UTC day. "exact": a timestamp is bound as the instant
                 it names and a bare date is its whole UTC day. Omitted: "day".
+            include_total: When True, the response is ``{ data, total, page, limit, totalPages, totalExact, partial, countError }`` instead of the array. ``total`` is the number of records (counted in a separate read, so totalExact is false; keep paging while a page is full) the filters match, or None with ``countError`` "COUNT_UNAVAILABLE" when the count could not run.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -864,6 +869,7 @@ class Messages:
             "region": region,
             "regionScopes": json.dumps(region_scopes) if isinstance(region_scopes, list) else region_scopes,
             "dateBounds": date_bounds,
+            "includeTotal": None if include_total is None else str(include_total).lower(),
         })
         return self._sdk._request(
             f"/message/dnc{query_string}",

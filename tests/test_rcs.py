@@ -164,6 +164,13 @@ class RcsMessageContracts(unittest.TestCase):
                                  "fallbackReason": ["TTL_EXPIRED"], "billingClass": ["RICH"],
                                  "deliveredChannel": ["sms"], "isTest": ["false"]})
 
+    def test_include_total_is_serialized_for_messages_and_dnc_records(self):
+        self.sdk.messages.get_messages(group_id="G1", include_total=True)
+        self.assertEqual(self.last()[1], {"groupId": ["G1"], "includeTotal": ["true"]})
+        self.sdk.messages.get_dnc_records(group_id="G1", include_total=True)
+        path, query, _ = self.last()
+        self.assertEqual((path, query), ("/message/dnc", {"groupId": ["G1"], "includeTotal": ["true"]}))
+
 
 class RcsAgentContracts(unittest.TestCase):
     def setUp(self):

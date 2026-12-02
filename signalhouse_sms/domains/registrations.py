@@ -609,6 +609,10 @@ class Registrations:
     ) -> dict[str, Any]:
         """Submit a registration for Signal House review.
 
+        ``registration_data`` may also carry an optional top-level ``complianceScanId`` (at most 64 characters): the
+        website compliance scan run before submitting. It is stored for Signal House registration analytics and
+        never sent to a provider.
+
         Args:
             registration_data: {"region", "type", "subgroupId", "capabilities"
                 (one of the type's bundles), "data"}. The type selects the data shape; for VIRTUAL_LONG_CODE it is

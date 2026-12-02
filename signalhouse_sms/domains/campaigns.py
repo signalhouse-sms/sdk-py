@@ -388,6 +388,9 @@ class Campaigns:
     ) -> dict[str, Any]:
         """Create a new campaign.
 
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
+
         Args:
             campaign_data: The data for the campaign to be created. Required fields include
                           brandId, usecase, description, messageFlow, privacyPolicyLink,
@@ -423,6 +426,9 @@ class Campaigns:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Create a new Toll-Free (TFN) campaign and submit it for Signal House review.
+
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
 
         registrationType is forced to TOLL_FREE server-side; TFN-specific fields live under
         ``campaign_data["tollFree"]`` (useCase, messageVolume, programSummary, exampleMessage,
@@ -466,6 +472,9 @@ class Campaigns:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Create a new Short Code campaign and submit it for Signal House review.
+
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
 
         Requires an approved (VERIFIED) Short Code brand. Upload the opt-in proof screenshot first with
         ``upload_opt_in_image`` and pass the returned URL as

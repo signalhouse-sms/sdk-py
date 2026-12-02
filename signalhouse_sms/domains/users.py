@@ -20,6 +20,9 @@ class UsersAdmin:
         *,
         email: str | None = None,
         user_type: str | None = None,
+        group_ids: str | list[str] | None = None,
+        subgroup_ids: str | list[str] | None = None,
+        status: str | list[str] | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -29,6 +32,11 @@ class UsersAdmin:
         Args:
             email: Filter users by email (partial match).
             user_type: Filter users by type (user, service).
+            group_ids: Only users whose active group is one of these group IDs.
+            subgroup_ids: Only users whose active group is the parent group of one of these subgroup IDs.
+            status: Only users with one of these statuses (active, inactive).
+                group_ids, subgroup_ids and status cannot be combined with email; the API rejects that
+                with a 400.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -39,9 +47,46 @@ class UsersAdmin:
         query_string = self._sdk._get_query_string({
             "email": email,
             "userType": user_type,
+            "groupIds": group_ids,
+            "subgroupIds": subgroup_ids,
+            "status": status,
         })
         return self._sdk._request(
             f"/user{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_user_filter_options(
+        self,
+        *,
+        search: str | None = None,
+        limit: int | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get the group and subgroup options for the admin users list filters, bounded and searchable (admin).
+
+        Args:
+            search: 3 to 100 characters matched against group and subgroup IDs and names.
+            limit: Maximum options of each kind (1 to 100, default 25).
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict with ``groups`` (groupId, groupName) and
+            ``subgroups`` (subgroupId, subgroupName, groupId).
+        """
+        query_string = self._sdk._get_query_string({
+            "search": search,
+            "limit": limit,
+        })
+        return self._sdk._request(
+            f"/user/filter-options{query_string}",
             method="GET",
             token=token,
             headers=headers,
@@ -96,6 +141,9 @@ class Users:
         id: str | None = None,
         group_id: str | None = None,
         user_type: str | None = None,
+        group_ids: str | list[str] | None = None,
+        subgroup_ids: str | list[str] | None = None,
+        status: str | list[str] | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -106,6 +154,9 @@ class Users:
             id: Filter by user ID.
             group_id: Filter by group ID.
             user_type: Filter by user type (user, service).
+            group_ids: Staff-only, without id or group_id (the API rejects that with a 400): only users whose active group is one of these group IDs.
+            subgroup_ids: Staff-only, without id or group_id: only users whose active group is the parent group of one of these subgroup IDs.
+            status: Staff-only, without id or group_id: only users with one of these statuses (active, inactive).
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -117,6 +168,9 @@ class Users:
             "id": id,
             "groupId": group_id,
             "userType": user_type,
+            "groupIds": group_ids,
+            "subgroupIds": subgroup_ids,
+            "status": status,
         })
         return self._sdk._request(
             f"/user{query_string}",

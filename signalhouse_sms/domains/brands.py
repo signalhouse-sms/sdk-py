@@ -131,6 +131,9 @@ class Brands:
     ) -> dict[str, Any]:
         """Create a new brand.
 
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
+
         Args:
             brand_data: The data for the brand to be created. Required fields include
                         subgroupId, entityType, displayName, companyName, ein, phone,
@@ -164,6 +167,9 @@ class Brands:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Create a new Toll-Free (TFN) brand.
+
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
 
         registrationType is forced to TOLL_FREE server-side; TFN-specific fields live under
         ``brand_data["tollFree"]`` (businessRegistrationType, legalEntityType, taxId, countryCode,
@@ -264,6 +270,9 @@ class Brands:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Create a local Short Code brand for manual Signal House review.
+
+        An optional ``complianceScanId`` (at most 64 characters) names the website compliance scan run before
+        submitting. It is stored for Signal House registration analytics and never sent to a registrar or carrier.
 
         The route forces the ``SHORT_CODE`` registration type. The payload requires standard contact
         and address fields plus ``shortCode`` with businessRegistrationType, legalEntityType, taxId,
