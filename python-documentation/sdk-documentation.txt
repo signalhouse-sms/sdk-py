@@ -547,12 +547,22 @@ MESSAGES  (signal_house.messages)
       *, status_callback_url=None, enable_shortlink=None, token=None,
       headers=None)
     Send an SMS message.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 
   send_mms(sender_phone_number, recipient_phone_numbers, message_body,
       *, media_urls=None, status_callback_url=None, enable_shortlink=None,
       enable_compression=None, images=None, token=None, headers=None)
     Send an MMS message with media attachments.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Uses multipart/form-data automatically.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 
@@ -561,6 +571,11 @@ MESSAGES  (signal_house.messages)
       enable_shortlink=None, enable_compression=None, images=None,
       token=None, headers=None)
     Send a group MMS message.
+    Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a
+    request whose recipients are all test numbers returns { simulated: true,
+    webhooks } and no message is recorded, sent or charged. Mixing test numbers with
+    any other recipient is rejected with 400 and details.code
+    MIXED_TEST_RECIPIENTS; send them separately.
     Uses multipart/form-data automatically.
     Required: sender_phone_number, recipient_phone_numbers, message_body
 

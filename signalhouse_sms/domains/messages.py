@@ -949,6 +949,11 @@ class Messages:
     ) -> dict[str, Any]:
         """Send an SMS message to one or more recipient phone numbers.
 
+        Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+        recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
+        recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
+        400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
+
         Args:
             sender_phone_number: The digits-only 5-6 digit Short Code or 10+ digit
                 long number to send the message from, or a READY alphanumeric sender
@@ -1170,6 +1175,11 @@ class Messages:
         record. Each FAILED message carries errorCode (campaign opt-out is "OUT"; None otherwise),
         also included on the FAILED status-callback payload.
 
+        Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+        recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
+        recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
+        400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
+
         Args:
             sender_phone_number: The digits-only 5-6 digit Short Code or 10+ digit
                 long number to send the message from.
@@ -1266,6 +1276,11 @@ class Messages:
         "FAILED"; global Do Not Contact recipients are reported in dncBlockedNumbers with no message
         record. Each FAILED message carries errorCode (campaign opt-out is "OUT"; None otherwise),
         also included on the FAILED status-callback payload.
+
+        Test numbers 19999990000 to 19999990359 simulate a delivery outcome: a request whose
+        recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
+        recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
+        400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
 
         Args:
             sender_phone_number: The 10+ digit long number to send the group
