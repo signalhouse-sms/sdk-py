@@ -15,6 +15,7 @@ Groups all voice-service sub-resources under a single namespace, accessed via
 * ``sdk.voice.global_voice_settings``      — Account-wide voice defaults (accepted regions, max spend, E911).
 * ``sdk.voice.push_credentials``           — Mobile push: the Apple/Firebase credentials that wake your app for calls.
 * ``sdk.voice.push_devices``               — Mobile push: register a device (called by the app with its voice token).
+* ``sdk.voice.webhooks``                   — Webhook endpoints for call, recording and conference events.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from .global_voice_settings import GlobalVoiceSettings
 from .call_flows import CallFlows
 from .push_credentials import PushCredentials
 from .push_devices import PushDevices
+from .webhooks import Webhooks
 
 if TYPE_CHECKING:
     from ...client import SignalHouseSDK
@@ -55,6 +57,7 @@ class Voice:
         self.call_flows = CallFlows(sdk)
         self.push_credentials = PushCredentials(sdk)
         self.push_devices = PushDevices(sdk)
+        self.webhooks = Webhooks(sdk)
 
 
-__all__ = ["Voice", "SipTrunks", "SipProfiles", "ProgrammableVoiceProfiles", "NumberRoutes","Calls", "CallLogs", "Analytics", "Tokens", "GlobalVoiceSettings", "CallFlows", "PushCredentials", "PushDevices"]
+__all__ = ["Voice", "SipTrunks", "SipProfiles", "ProgrammableVoiceProfiles", "NumberRoutes","Calls", "CallLogs", "Analytics", "Tokens", "GlobalVoiceSettings", "CallFlows", "PushCredentials", "PushDevices", "Webhooks"]

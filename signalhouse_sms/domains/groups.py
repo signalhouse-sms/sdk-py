@@ -466,9 +466,9 @@ class Groups:
         """Connect (or reconnect) a group's Ontraport account.
 
         The API Key and App ID are verified with a read-only call to Ontraport before anything
-        is stored; a bad pair raises rather than saving. Requires a Signal House Admin to have
-        enabled featureFlags.ontraportIntegration for the group first (opt-in, off by default) -
-        otherwise this raises a validation error.
+        is stored; a bad pair raises rather than saving. Requires featureFlags.ontraportIntegration
+        to be on for the group - it defaults to true for new groups, but a Signal House Admin can
+        turn it off as a kill switch, in which case this raises a validation error.
 
         Args:
             group_id: The group.

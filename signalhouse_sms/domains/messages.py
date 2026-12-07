@@ -671,6 +671,7 @@ class Messages:
 
         Returns:
             Standardized response dict with rows, totalCount, totalErrors, page, and limit.
+            page and limit are always ints (the validated values, defaults 1 and 50).
         """
         query_string = self._sdk._get_query_string({
             "groupId": group_id,
@@ -953,6 +954,7 @@ class Messages:
         recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
         recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
         400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
+        details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
 
         Args:
             sender_phone_number: The digits-only 5-6 digit Short Code or 10+ digit
@@ -1179,6 +1181,7 @@ class Messages:
         recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
         recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
         400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
+        details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
 
         Args:
             sender_phone_number: The digits-only 5-6 digit Short Code or 10+ digit
@@ -1281,6 +1284,7 @@ class Messages:
         recipients are all test numbers gets the response body { simulated: true, webhooks } and no message is
         recorded, sent or charged. Mixing test numbers with any other recipient is rejected with
         400 and details.code MIXED_TEST_RECIPIENTS; send them separately.
+        details.testPhoneNumbers and details.realPhoneNumbers list the test numbers and the other recipients.
 
         Args:
             sender_phone_number: The 10+ digit long number to send the group
