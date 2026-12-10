@@ -324,8 +324,10 @@ CAMPAIGNS  (signal_house.campaigns)
 --------------------------------------------------------------------------------
   get_campaigns(*, id=None, brand_id=None, subgroup_id=None,
       group_id=None, page=None, limit=None, status=None, search=None,
-      token=None, headers=None)
+      include_total=None, token=None, headers=None)
     List campaigns with filters.
+    include_total: with group_id, page and limit, True returns
+    { data, total, page, limit, totalPages } instead of the array.
     search: a string or a list; a list sends each value as its own search key
     and every value must match. Free text matches campaignId, or campaignId and
     brandId on the staff list (no id, brand_id, subgroup_id or group_id).
@@ -372,7 +374,7 @@ COMPLIANCE  (signal_house.compliance)
     GET /compliance/cases. Newest first; sends only the filters given.
     status: OPEN, LIFT_REQUESTED or CLOSED. stage: new, customer, ready,
     lift_requested or closed. object_type: CAMPAIGN, BRAND, NUMBER, RCS_AGENT
-    or SUBGROUP. suspended: True for cases with an open suspension or hold.
+    or SUBGROUP. suspended: True for cases with an open suspension.
     from_ / to: ISO 8601 opened-at bounds (from_ is sent as from). sort:
     createdAt (default), fixBy or severity. limit: 1-200.
     Returns { data, total, page, limit, totalPages,
@@ -400,6 +402,39 @@ COMPLIANCE  (signal_house.compliance)
 
   get_file(file_id, *, token=None, headers=None)
     GET /compliance/files/:fileId. Returns the file as bytes.
+    Roles: api, admin, developer, billing, user.
+
+  get_measures(*, group_id=None, scope=None, id=None, days=None,
+      children=None, token=None, headers=None)
+    GET /compliance/measures. One entity's measures against Signal House's
+    lines for today, 7, 30 or 90 days: messaging and voice counts and judged
+    measures, the 7-day health, the standing (good, over, suspended or idle)
+    and, for your group, openItems. scope: group (default), subgroup, brand,
+    campaign or number; id is required unless scope is group. children adds a
+    breakdown by subgroup, brand, campaign or number.
+    Roles: api, admin, developer, billing, user.
+
+  get_measure_series(*, group_id=None, scope=None, id=None, days=None,
+      token=None, headers=None)
+    GET /compliance/measures/series. Daily message counts for the entity and
+    your group over 14, 30 (default) or 90 days, the lines, and the entity's
+    suspensions in the range. Returns { scope, id, days, points, lines,
+    suspensions }. Roles: api, admin, developer, billing, user.
+
+  get_statuses(level, ids, *, group_id=None, days=None, token=None,
+      headers=None)
+    GET /compliance/statuses. The standing of up to 100 subgroups, brands,
+    campaigns or numbers in one request, keyed by id. level: subgroup, brand,
+    campaign or number. ids is sent as one comma-separated value. Numbers also
+    return calls: { places, blocked, labels }. Returns { days, statuses }.
+    Roles: api, admin, developer, billing, user.
+
+  get_flagged_messages(*, group_id=None, days=None, category=None, page=None,
+      limit=None, token=None, headers=None)
+    GET /compliance/flagged. The messages the content check stopped before
+    sending, newest first, with the count per reason. The recipient shows only
+    its last 4 digits. limit: 1-100. Returns { data, total, page, limit,
+    totalPages, categories, counts }.
     Roles: api, admin, developer, billing, user.
 
 
@@ -608,8 +643,10 @@ NUMBERS  (signal_house.numbers)
   get_phone_numbers(*, phone_number=None, campaign_id=None,
       registration_id=None, brand_id=None, subgroup_id=None, group_id=None,
       page=None, limit=None, current_toll_free_carrier=None, released=None,
-      search=None, token=None, headers=None)
+      search=None, include_total=None, token=None, headers=None)
     List your phone numbers with filters.
+    include_total: with group_id, page and limit, True returns
+    { data, total, page, limit, totalPages } instead of the array.
     search: a string or a list; a list sends each value as its own search key
     and every value must match. Free text matches phoneNumber and
     friendlyName; field:term searches one of them. A term that reads as a

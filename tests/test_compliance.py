@@ -146,6 +146,34 @@ class ComplianceContracts(unittest.TestCase):
         with self.assertRaisesRegex(SignalHouseValidationError, "fileId"):
             self.compliance.get_file(None)
 
+    def test_get_measures_and_series_send_only_given_params(self):
+        self.compliance.get_measures(scope="campaign", id="C3PW9NE", days="30", children="number")
+        _, _, call = self.last()
+        self.assertEqual(call["url"], "https://example.invalid/compliance/measures?scope=campaign&id=C3PW9NE&days=30&children=number")
+        self.assertEqual(call["method"], "GET")
+
+        self.compliance.get_measures()
+        self.assertEqual(self.last()[2]["url"], "https://example.invalid/compliance/measures")
+
+        self.compliance.get_measure_series(scope="number", id="15125550100", days="14")
+        self.assertEqual(self.last()[2]["url"], "https://example.invalid/compliance/measures/series?scope=number&id=15125550100&days=14")
+
+    def test_get_statuses_joins_ids_and_requires_level(self):
+        self.compliance.get_statuses("number", ["15125550100", "15125550101"])
+        _, _, call = self.last()
+        self.assertEqual(call["url"], "https://example.invalid/compliance/statuses?level=number&ids=15125550100%2C15125550101")
+        self.assertEqual(call["method"], "GET")
+        with self.assertRaisesRegex(SignalHouseValidationError, "level"):
+            self.compliance.get_statuses(None, ["1"])
+        with self.assertRaisesRegex(SignalHouseValidationError, "ids"):
+            self.compliance.get_statuses("number", None)
+
+    def test_get_flagged_messages_forwards_range_reason_and_page(self):
+        self.compliance.get_flagged_messages(days="7", category="Phishing", page=2, limit=25)
+        _, _, call = self.last()
+        self.assertEqual(call["url"], "https://example.invalid/compliance/flagged?days=7&category=Phishing&page=2&limit=25")
+        self.assertEqual(call["method"], "GET")
+
 
 if __name__ == "__main__":
     unittest.main()

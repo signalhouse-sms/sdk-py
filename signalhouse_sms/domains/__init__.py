@@ -7,6 +7,7 @@ from .brands import Brands
 from .campaigns import Campaigns
 from .compliance import Compliance
 from .groups import Groups
+from .insights import Insights
 from .landings import Landings
 from .messages import Messages
 from .notifications import Notifications
@@ -30,6 +31,7 @@ __all__ = [
     "Campaigns",
     "Compliance",
     "Groups",
+    "Insights",
     "Landings",
     "Messages",
     "Notifications",

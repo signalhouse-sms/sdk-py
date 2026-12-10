@@ -52,7 +52,7 @@ class Compliance:
             object_type: CAMPAIGN, BRAND, NUMBER, RCS_AGENT or SUBGROUP.
             object_id: The object's ID.
             subgroup_id: Only cases in this subgroup.
-            suspended: True for cases with an open suspension or hold, False for the rest.
+            suspended: True for cases with an open suspension, False for the rest.
             from_: Opened on or after this ISO 8601 time (sent as ``from``).
             to: Opened on or before this ISO 8601 time.
             sort: createdAt (default), fixBy or severity.
@@ -250,4 +250,184 @@ class Compliance:
             headers=headers,
             idempotency_key=idempotency_key,
             raw=True,
+        )
+
+    def get_measures(
+        self,
+        *,
+        group_id: str | None = None,
+        scope: str | None = None,
+        id: str | None = None,
+        days: str | None = None,
+        children: str | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get one entity's compliance measures for a range.
+
+        Counts, the period before, each measure against Signal House's lines,
+        the 7-day health, the standing and, for your group, the open items.
+        Roles: api, admin, developer, billing, user.
+
+        Args:
+            group_id: A group you can view; defaults to your active group.
+            scope: group (default), subgroup, brand, campaign or number.
+            id: The subgroup, brand, campaign or number; required unless scope is group.
+            days: today, 7 (default), 30 or 90; each counts today.
+            children: Also break the entity down by subgroup, brand, campaign or number.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict; data is ``{scope, id, groupId, days, window, updatedAt,
+            entity, messaging, voice, health, standing, openItems?, children?}``.
+        """
+        query_string = self._sdk._get_query_string({
+            "groupId": group_id,
+            "scope": scope,
+            "id": id,
+            "days": days,
+            "children": children,
+        })
+        return self._sdk._request(
+            f"/compliance/measures{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_measure_series(
+        self,
+        *,
+        group_id: str | None = None,
+        scope: str | None = None,
+        id: str | None = None,
+        days: str | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get daily message counts for one entity and its group, with the entity's suspensions in the range.
+
+        Roles: api, admin, developer, billing, user.
+
+        Args:
+            group_id: A group you can view; defaults to your active group.
+            scope: group (default), subgroup, brand, campaign or number.
+            id: The subgroup, brand, campaign or number; required unless scope is group.
+            days: 14, 30 (default) or 90.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict; data is ``{scope, id, days, points, lines, suspensions}``.
+        """
+        query_string = self._sdk._get_query_string({
+            "groupId": group_id,
+            "scope": scope,
+            "id": id,
+            "days": days,
+        })
+        return self._sdk._request(
+            f"/compliance/measures/series{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_statuses(
+        self,
+        level: str,
+        ids: list[str],
+        *,
+        group_id: str | None = None,
+        days: str | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get the compliance standing of each item on one page of a list, from one request.
+
+        Roles: api, admin, developer, billing, user.
+
+        Args:
+            level: subgroup, brand, campaign or number.
+            ids: Up to 100 ids of that level, sent as one comma-separated value.
+            group_id: A group you can view; defaults to your active group.
+            days: today, 7 (default), 30 or 90.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict; data is ``{days, statuses}``, keyed by id.
+
+        Raises:
+            SignalHouseValidationError: If level or ids is missing.
+        """
+        self._sdk._require({"level": level, "ids": ids})
+        joined_ids = ids if isinstance(ids, str) else ",".join(str(i) for i in ids)
+        query_string = self._sdk._get_query_string({
+            "groupId": group_id,
+            "level": level,
+            "ids": joined_ids,
+            "days": days,
+        })
+        return self._sdk._request(
+            f"/compliance/statuses{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_flagged_messages(
+        self,
+        *,
+        group_id: str | None = None,
+        days: str | None = None,
+        category: str | None = None,
+        page: int | None = None,
+        limit: int | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get the messages Signal House's content check stopped before sending, newest first.
+
+        The recipient shows only its last 4 digits. Roles: api, admin,
+        developer, billing, user.
+
+        Args:
+            group_id: A group you can view; defaults to your active group.
+            days: today, 7 (default), 30 or 90.
+            category: Only this reason, for example Phishing.
+            page: Page number, from 1.
+            limit: Messages per page, 1-100.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict; data is
+            ``{data, total, page, limit, totalPages, categories, counts}``.
+        """
+        query_string = self._sdk._get_query_string({
+            "groupId": group_id,
+            "days": days,
+            "category": category,
+            "page": page,
+            "limit": limit,
+        })
+        return self._sdk._request(
+            f"/compliance/flagged{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
         )

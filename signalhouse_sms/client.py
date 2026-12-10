@@ -16,6 +16,7 @@ from .domains.brands import Brands
 from .domains.campaigns import Campaigns
 from .domains.compliance import Compliance
 from .domains.groups import Groups
+from .domains.insights import Insights
 from .domains.landings import Landings
 from .domains.messages import Messages
 from .domains.notifications import Notifications
@@ -75,6 +76,7 @@ class SignalHouseSDK:
         self.campaigns = Campaigns(self)
         self.compliance = Compliance(self)
         self.groups = Groups(self)
+        self.insights = Insights(self)
         self.landings = Landings(self)
         self.messages = Messages(self)
         self.notifications = Notifications(self)

@@ -335,6 +335,25 @@ class ReleasedNumbersFilterContracts(unittest.TestCase):
         self.assertEqual(parse_qs(urlsplit(self.client.calls[-1][0]).query), {"groupId": ["G0000001"]})
 
 
+class IncludeTotalContracts(unittest.TestCase):
+    def setUp(self):
+        self.client = CaptureClient()
+
+    def test_list_methods_send_include_total_lowercase(self):
+        """The campaign and number lists send includeTotal as "true"/"false" and leave it out by default."""
+        lists = (
+            (load_domain("campaigns").Campaigns(self.client), "get_campaigns", "/campaign"),
+            (load_domain("numbers").Numbers(self.client), "get_phone_numbers", "/number"),
+        )
+        for domain, method, expected_path in lists:
+            with self.subTest(method=method):
+                getattr(domain, method)(group_id="G0000001", page=1, limit=25, include_total=True)
+                path, request = self.client.calls[-1]
+                self.assertEqual(urlsplit(path).path, expected_path)
+                self.assertEqual(request["method"], "GET")
+                self.assertEqual(parse_qs(urlsplit(path).query), {"groupId": ["G0000001"], "page": ["1"], "limit": ["25"], "includeTotal": ["true"]})
+                getattr(domain, method)(group_id="G0000001")
+                self.assertEqual(parse_qs(urlsplit(self.client.calls[-1][0]).query), {"groupId": ["G0000001"]})
 class SearchFilterContracts(unittest.TestCase):
     LISTS = (
         ("subgroups", "Subgroups", "get_subgroups", "/subgroup"),
