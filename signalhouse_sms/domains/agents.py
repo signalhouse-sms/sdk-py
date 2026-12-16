@@ -5,6 +5,8 @@ from __future__ import annotations
 from typing import Any, TYPE_CHECKING
 from urllib.parse import quote
 
+from ..exceptions import SignalHouseValidationError
+
 if TYPE_CHECKING:
     from ..client import SignalHouseSDK
 
@@ -998,7 +1000,8 @@ class Agents:
         The agent stops answering that contact on that number until the
         conversation is resumed; there is no timer. The conversation's pending
         replies are rejected. Pausing a paused conversation keeps the original
-        pause.
+        pause, unless the number's previous owner left it: that pause is
+        replaced.
 
         Allowed roles: api, admin, developer, billing, user.
 
@@ -1008,8 +1011,14 @@ class Agents:
                 included, no "+".
             contact_identifier: The contact's number: 10 to 15 digits, country
                 code included, no "+".
-            pause_data: Optional {"reason": ...}: "human_reply" or "manual" (the
-                default). Sent as an empty object when omitted.
+            pause_data: Optional {"reason": ..., "expectedSubgroupId": ...}.
+                reason is "human_reply" or "manual" (the default).
+                expectedSubgroupId is the subgroup you believe the number's
+                agent belongs to; if the number belongs to another subgroup,
+                the call returns 409 and changes nothing. Leaving the key out
+                pauses with no owner check, so do not drop it when an owner
+                lookup came back empty; None is sent, and the API refuses it.
+                Sent as an empty object when omitted.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -1043,6 +1052,7 @@ class Agents:
         endpoint_value: str,
         contact_identifier: str,
         *,
+        expected_subgroup_id: str | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -1057,6 +1067,10 @@ class Agents:
                 included, no "+".
             contact_identifier: The contact's number: 10 to 15 digits, country
                 code included, no "+".
+            expected_subgroup_id: The subgroup you believe owns the pause. If the
+                pause or the number belongs to another subgroup, the call returns
+                409 and changes nothing. None resumes with no owner check, so do
+                not pass the result of an owner lookup that came back empty.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -1065,18 +1079,23 @@ class Agents:
             Standardized response dict with the removed pause.
 
         Raises:
-            SignalHouseValidationError: If channel, endpoint_value, or contact_identifier is missing.
+            SignalHouseValidationError: If channel, endpoint_value, or contact_identifier
+                is missing, or expected_subgroup_id is given and is not a string.
         """
         self._sdk._require({
             "channel": channel,
             "endpointValue": endpoint_value,
             "contactIdentifier": contact_identifier,
         })
+        if expected_subgroup_id is not None and not isinstance(expected_subgroup_id, str):
+            # An empty list would drop out of the query and remove the owner check.
+            raise SignalHouseValidationError("expected_subgroup_id must be a string")
         safe_channel = quote(str(channel), safe="")
         safe_endpoint_value = quote(str(endpoint_value), safe="")
         safe_contact_identifier = quote(str(contact_identifier), safe="")
+        query_string = self._sdk._get_query_string({"expectedSubgroupId": expected_subgroup_id})
         return self._sdk._request(
-            f"/agent/pauses/{safe_channel}/{safe_endpoint_value}/{safe_contact_identifier}",
+            f"/agent/pauses/{safe_channel}/{safe_endpoint_value}/{safe_contact_identifier}{query_string}",
             method="DELETE",
             token=token,
             headers=headers,

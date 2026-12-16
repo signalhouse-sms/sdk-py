@@ -268,7 +268,11 @@ class Users:
                   allowedCountries and allowedDestinationCountries replace its restrictions
                   ([] removes one). Changing
                   restrictions needs an interactive admin or developer session; an API key
-                  cannot change its own.
+                  cannot change its own. Setting status to "inactive" on an API key revokes
+                  it permanently: a revoked key cannot be reactivated. A developer may only
+                  revoke a customer API key in the developer's active group or change its restrictions,
+                  from an interactive session (not a connector token); a developer cannot reactivate
+                  a key, change any other field, or update a human user.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
