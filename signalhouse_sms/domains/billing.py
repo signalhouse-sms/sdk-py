@@ -27,6 +27,7 @@ class Billing:
         start_date: str | None = None,
         end_date: str | None = None,
         category: str | None = None,
+        before: str | None = None,
         page: int | None = None,
         limit: int | None = None,
         token: str | None = None,
@@ -45,6 +46,7 @@ class Billing:
             start_date: ISO-8601 date or timestamp; normalized to start-of-UTC-day (inclusive).
             end_date: ISO-8601 date or timestamp; normalized to end-of-UTC-day (inclusive). Hourly resolution is not supported.
             category: One category, or a comma-separated list: one of the RCS categories RCS_RICH_OUTBOUND, RCS_RICH_MEDIA_OUTBOUND, RCS_INBOUND, RCS_ACTION_CLICK, RCS_MEDIA_SURCHARGE, RCS_FEE_ONBOARDING, RCS_FEE_RENEWAL, RCS_SESSION_ADJUSTMENT or RCS_SESSION_CARRIER_ADJUSTMENT, or RCS_CARRIER_PASSTHROUGH for RCS carrier rows alone. Any other value is rejected with a 400.
+            before: ISO-8601 timestamp; exclusive, only rows created before it. Pass the last row's createdAt for the next page; page is ignored, and a page can exceed limit when rows tie on its last timestamp. Start with a far-future value such as 9999-12-31T23:59:59.999Z.
             page: Page number (positive integer).
             limit: Page size, at most 1000.
             token: Optional bearer token for authentication.
@@ -64,6 +66,7 @@ class Billing:
             "startDate": start_date,
             "endDate": end_date,
             "category": category,
+            "before": before,
             "page": page,
             "limit": limit,
         })

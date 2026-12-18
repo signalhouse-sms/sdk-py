@@ -324,8 +324,11 @@ CAMPAIGNS  (signal_house.campaigns)
 --------------------------------------------------------------------------------
   get_campaigns(*, id=None, brand_id=None, subgroup_id=None,
       group_id=None, page=None, limit=None, status=None, search=None,
-      include_total=None, token=None, headers=None)
+      include_total=None, sort_by=None, sort_order=None, token=None,
+      headers=None)
     List campaigns with filters.
+    sort_by (with group_id): campaignId, brandId, subgroupId, createdAt, status
+    or usecase. sort_order: asc or desc (default).
     include_total: with group_id, page and limit, True returns
     { data, total, page, limit, totalPages } instead of the array.
     search: a string or a list; a list sends each value as its own search key
@@ -405,13 +408,19 @@ COMPLIANCE  (signal_house.compliance)
     Roles: api, admin, developer, billing, user.
 
   get_measures(*, group_id=None, scope=None, id=None, days=None,
-      children=None, token=None, headers=None)
+      children=None, children_sort_by=None, children_sort_order=None,
+      include_calling_tables=None, token=None, headers=None)
     GET /compliance/measures. One entity's measures against Signal House's
     lines for today, 7, 30 or 90 days: messaging and voice counts and judged
     measures, the 7-day health, the standing (good, over, suspended or idle)
     and, for your group, openItems. scope: group (default), subgroup, brand,
     campaign or number; id is required unless scope is group. children adds a
-    breakdown by subgroup, brand, campaign or number.
+    breakdown by subgroup, brand, campaign or number. children_sort_by sorts it
+    by name, standing, outbound, spamReportedNumbers, optOutRate,
+    carrierFilteringRate, flaggedRate or optOutSends; children_sort_order is asc
+    or desc (default). include_calling_tables=True adds calling: { numbers,
+    subgroups, truncated }, the numbers that placed calls, riskiest first, and
+    the same calls per subgroup.
     Roles: api, admin, developer, billing, user.
 
   get_measure_series(*, group_id=None, scope=None, id=None, days=None,
@@ -680,8 +689,14 @@ NUMBERS  (signal_house.numbers)
   get_phone_numbers(*, phone_number=None, campaign_id=None,
       registration_id=None, brand_id=None, subgroup_id=None, group_id=None,
       page=None, limit=None, current_toll_free_carrier=None, released=None,
-      search=None, include_total=None, token=None, headers=None)
+      search=None, include_total=None, status=None, sort_by=None,
+      sort_order=None, token=None, headers=None)
     List your phone numbers with filters.
+    status (with group_id): PENDING, IN_PROGRESS, READY, DEACTIVATED,
+    PENDING_RELEASE or RELEASED. RELEASED needs released=True, and
+    released=True takes no other status.
+    sort_by (with group_id): phoneNumber, createdAt, status or campaignId.
+    sort_order: asc or desc (default).
     include_total: with group_id, page and limit, True returns
     { data, total, page, limit, totalPages } instead of the array.
     search: a string or a list; a list sends each value as its own search key
@@ -788,8 +803,13 @@ SHORTLINKS  (signal_house.shortlinks)
 SUBGROUPS  (signal_house.subgroups)
 --------------------------------------------------------------------------------
   get_subgroups(*, id=None, group_id=None, search=None, page=None,
-      limit=None, token=None, headers=None)
+      limit=None, sort_by=None, sort_order=None, include_total=None,
+      token=None, headers=None)
     List subgroups with filters.
+    sort_by (with group_id): subgroupId, subgroupName, createdAt or status.
+    sort_order: asc or desc (default).
+    include_total: with group_id, page and limit, True returns
+    { data, total, page, limit, totalPages } instead of the array.
     search: a string or a list; a list sends each value as its own search key
     and every value must match. Free text matches subgroupId, subgroupName and
     subgroupCompanyName; field:term searches one of them. Each term is 3 to 100

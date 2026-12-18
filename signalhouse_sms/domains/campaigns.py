@@ -196,6 +196,8 @@ class Campaigns:
         registration_type: str | None = None,
         search: str | list[str] | None = None,
         include_total: bool | None = None,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -217,6 +219,10 @@ class Campaigns:
                 searches campaignId or brandId. Each term is 3 to 100 characters, at most 5 terms.
             include_total: With group_id, page and limit: when True, return ``{ data, total, page, limit, totalPages }``
                 instead of the array.
+            sort_by: With group_id, or on the staff-only list: the field to sort by ("createdAt", "campaignId",
+                "brandId", "groupId", "subgroupId", "usecase" or "status"). Without it a group's list is in
+                campaignId order.
+            sort_order: Direction of sort_by ("asc" or "desc", default "desc").
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -259,6 +265,8 @@ class Campaigns:
             "registrationType": registration_type,
             "search": search,
             "includeTotal": None if include_total is None else str(include_total).lower(),
+            "sortBy": sort_by,
+            "sortOrder": sort_order,
         })
         return self._sdk._request(
             f"/campaign{query_string}",

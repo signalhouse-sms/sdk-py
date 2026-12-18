@@ -132,6 +132,9 @@ class Numbers:
         released: bool | None = None,
         search: str | list[str] | None = None,
         include_total: bool | None = None,
+        status: str | None = None,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -157,6 +160,12 @@ class Numbers:
                 so "(512) 555" finds 15125550100. Each term is 3 to 100 characters, at most 5 terms.
             include_total: With group_id, page and limit: when True, return ``{ data, total, page, limit, totalPages }``
                 instead of the array.
+            status: With group_id: only numbers in this status ("PENDING", "IN_PROGRESS", "READY", "DEACTIVATED",
+                "PENDING_RELEASE" or "RELEASED"). "RELEASED" needs released=True, and released=True takes no other
+                status.
+            sort_by: With group_id: the field to sort by ("phoneNumber", "createdAt", "status" or "campaignId").
+                Without it the list is in phoneNumber order.
+            sort_order: Direction of sort_by ("asc" or "desc", default "desc").
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -195,6 +204,9 @@ class Numbers:
             "released": None if released is None else str(released).lower(),
             "search": search,
             "includeTotal": None if include_total is None else str(include_total).lower(),
+            "status": status,
+            "sortBy": sort_by,
+            "sortOrder": sort_order,
         })
         return self._sdk._request(
             f"/number{query_string}",

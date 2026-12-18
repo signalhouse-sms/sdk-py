@@ -155,6 +155,9 @@ class ComplianceContracts(unittest.TestCase):
         self.compliance.get_measures()
         self.assertEqual(self.last()[2]["url"], "https://example.invalid/compliance/measures")
 
+        self.compliance.get_measures(children="number", children_sort_by="optOutRate", children_sort_order="asc", include_calling_tables=True)
+        self.assertEqual(self.last()[2]["url"], "https://example.invalid/compliance/measures?children=number&childrenSortBy=optOutRate&childrenSortOrder=asc&includeCallingTables=true")
+
         self.compliance.get_measure_series(scope="number", id="15125550100", days="14")
         self.assertEqual(self.last()[2]["url"], "https://example.invalid/compliance/measures/series?scope=number&id=15125550100&days=14")
 

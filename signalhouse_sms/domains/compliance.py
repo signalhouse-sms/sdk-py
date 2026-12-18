@@ -260,6 +260,9 @@ class Compliance:
         id: str | None = None,
         days: str | None = None,
         children: str | None = None,
+        children_sort_by: str | None = None,
+        children_sort_order: str | None = None,
+        include_calling_tables: bool | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -276,13 +279,18 @@ class Compliance:
             id: The subgroup, brand, campaign or number; required unless scope is group.
             days: today, 7 (default), 30 or 90; each counts today.
             children: Also break the entity down by subgroup, brand, campaign or number.
+            children_sort_by: With children: name, standing, outbound, spamReportedNumbers, optOutRate,
+                carrierFilteringRate, flaggedRate or optOutSends.
+            children_sort_order: Direction of children_sort_by: asc or desc (default).
+            include_calling_tables: When True, also return ``calling``: the numbers that placed calls, riskiest
+                first, and the same calls per subgroup.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
 
         Returns:
             Standardized response dict; data is ``{scope, id, groupId, days, window, updatedAt,
-            entity, messaging, voice, health, standing, openItems?, children?}``.
+            entity, messaging, voice, health, standing, openItems?, children?, calling?}``.
         """
         query_string = self._sdk._get_query_string({
             "groupId": group_id,
@@ -290,6 +298,9 @@ class Compliance:
             "id": id,
             "days": days,
             "children": children,
+            "childrenSortBy": children_sort_by,
+            "childrenSortOrder": children_sort_order,
+            "includeCallingTables": None if include_calling_tables is None else str(include_calling_tables).lower(),
         })
         return self._sdk._request(
             f"/compliance/measures{query_string}",

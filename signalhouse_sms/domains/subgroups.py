@@ -24,6 +24,9 @@ class Subgroups:
         search: str | list[str] | None = None,
         page: int | None = None,
         limit: int | None = None,
+        sort_by: str | None = None,
+        sort_order: str | None = None,
+        include_total: bool | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -38,6 +41,11 @@ class Subgroups:
                 one of those fields. Each term is 3 to 100 characters, at most 5 terms.
             page: The page number for pagination.
             limit: The number of items per page.
+            sort_by: With group_id: the field to sort by ("subgroupId", "subgroupName", "createdAt" or "status").
+                Without it the list is in subgroupId order.
+            sort_order: Direction of sort_by ("asc" or "desc", default "desc").
+            include_total: With group_id, page and limit: when True, return ``{ data, total, page, limit, totalPages }``
+                instead of the array.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -51,6 +59,9 @@ class Subgroups:
             "search": search,
             "page": page,
             "limit": limit,
+            "sortBy": sort_by,
+            "sortOrder": sort_order,
+            "includeTotal": None if include_total is None else str(include_total).lower(),
         })
         return self._sdk._request(
             f"/subgroup{query_string}",

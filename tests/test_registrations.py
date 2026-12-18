@@ -339,6 +339,19 @@ class IncludeTotalContracts(unittest.TestCase):
     def setUp(self):
         self.client = CaptureClient()
 
+    def test_list_methods_send_sort_status_and_total(self):
+        """The subgroup, campaign and number lists send their sort; numbers add status and subgroups the total."""
+        sort = {"group_id": "G1", "sort_by": "createdAt", "sort_order": "desc"}
+        wire = {"groupId": ["G1"], "sortBy": ["createdAt"], "sortOrder": ["desc"]}
+        for domain, class_name, method, extra, sent in (
+            ("subgroups", "Subgroups", "get_subgroups", {"include_total": True}, {"includeTotal": ["true"]}),
+            ("campaigns", "Campaigns", "get_campaigns", {}, {}),
+            ("numbers", "Numbers", "get_phone_numbers", {"status": "READY"}, {"status": ["READY"]}),
+        ):
+            with self.subTest(method=method):
+                getattr(getattr(load_domain(domain), class_name)(self.client), method)(**sort, **extra)
+                self.assertEqual(parse_qs(urlsplit(self.client.calls[-1][0]).query), {**wire, **sent})
+
     def test_list_methods_send_include_total_lowercase(self):
         """The campaign and number lists send includeTotal as "true"/"false" and leave it out by default."""
         lists = (
