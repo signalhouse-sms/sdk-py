@@ -74,7 +74,7 @@ All methods accept an optional `token` parameter to override the default API key
 response = sdk.billing.get_wallet("G12345678", token="user-jwt-token")
 ```
 
-Pass `idempotency_key` to make a create, update or delete safe to retry: the SDK sends it as the `Idempotency-Key` header, and a retry with the same key and request replays the first response instead of running it again. Keys are scoped to the authenticated user and kept for 24 hours.
+Pass `idempotency_key` to make a create, update or delete safe to retry: the SDK sends it as the `Idempotency-Key` header, and a retry with the same key and request replays the stored result instead of running it again. Keys are scoped to the authenticated user and kept for 24 hours.
 
 ```python
 import uuid

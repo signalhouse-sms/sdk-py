@@ -253,6 +253,10 @@ class Campaigns:
             `source` is CARRIER, UPSTREAM or BRAND (the carrier suspended the whole brand). A suspension applies to one
             carrier, so `status` stays ACTIVE. Subscribe to the CAMPAIGN_SUSPENDED / CAMPAIGN_UNSUSPENDED webhook events
             to be told when an entry opens or is lifted.
+
+            On a CNP campaign (its `cnp` field is set), `brandId` is the TCR brand ID and there is no Signal House
+            brand record for it, so the brand's details are in `cnp.brand`: `{ brandId, displayName, companyName,
+            entityType, website, email, phone }`.
         """
         query_string = self._sdk._get_query_string({
             "id": id,
@@ -384,6 +388,51 @@ class Campaigns:
         query_string = self._sdk._get_query_string({"groupId": group_id})
         return self._sdk._request(
             f"/campaign/throughput-usage{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_group_cnp_campaigns(
+        self,
+        *,
+        group_id: str,
+        page: int | None = None,
+        limit: int | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """List an account's CNP campaigns, newest share first.
+
+        A CNP campaign is one a CSP registered in its own TCR account and shared with Signal House; it shows up
+        here only after Signal House staff approve or decline it for this account. Roles: api, admin, developer,
+        billing, user.
+
+        Args:
+            group_id: The group identifier.
+            page: Page number (default 1).
+            limit: Results per page (default 25, at most 100).
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict whose data is { data, total, page, limit, totalPages }. Each row is
+            { campaignId, cspId, cspName, sharedAt, tcrStatus, sharingStatus, reviewStatus, reviewedAt, decline,
+            withdrawnAt, withdrawnReason, brand, usecase, description, campaign }; decline is { explanation,
+            rejectionCategories, declinedAt } or None, and campaign is { status, electedAt, submissionQueuedAt,
+            lastError, recheckRequestedAt } or None when this account has no campaign for it.
+
+        Raises:
+            SignalHouseValidationError: If group_id is missing.
+        """
+        self._sdk._require({"groupId": group_id})
+        safe_group_id = quote(str(group_id), safe="")
+        query_string = self._sdk._get_query_string({"page": page, "limit": limit})
+        return self._sdk._request(
+            f"/campaign/cnp/group/{safe_group_id}{query_string}",
             method="GET",
             token=token,
             headers=headers,
@@ -792,6 +841,10 @@ class Campaigns:
     ) -> dict[str, Any]:
         """Update an existing campaign.
 
+        For a CNP campaign (its cnp field is set), only tag can change; any other field returns 400
+        "This is a CNP campaign registered in your own TCR account. Change it in TCR and we'll pick up the
+        changes automatically. Only the tag can be changed here."
+
         Args:
             campaign_id: The ID of the campaign to update.
             campaign_data: The data for the campaign to be updated. For a Toll-Free campaign, pass
@@ -832,6 +885,9 @@ class Campaigns:
     ) -> dict[str, Any]:
         """Delete an existing campaign (mark it as EXPIRED). The campaign will still be retrievable.
 
+        For a CNP campaign, customers get 400 "This is a CNP campaign registered in your own TCR account. To
+        stop it, deactivate it in TCR and we'll expire it here automatically." Signal House staff can delete it.
+
         Args:
             campaign_id: The ID of the campaign to delete.
             token: Optional bearer token for authentication.
@@ -864,6 +920,10 @@ class Campaigns:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """Appeal a DCA-rejected campaign.
+
+        For a CNP campaign, only Signal House staff can appeal; customers get 400 "This is a CNP campaign.
+        Update it in your TCR account and our team will resubmit it for you." Staff can also resubmit a CNP
+        campaign in TCR_UPSTREAM_FAILED, DCA_DRAFT, DCA_DRAFT_FAILED or DCA_REGISTER_FAILED.
 
         Args:
             campaign_id: The ID of the campaign to appeal.
@@ -900,6 +960,8 @@ class Campaigns:
         """Nudge a connectivity partner to prioritize review of a campaign.
 
         The campaign must be in PENDING_DCA_APPROVAL status.
+        A CNP campaign can't be nudged: every role gets 400 "This is a CNP campaign registered in your own
+        TCR account, so it can't be nudged from here."
 
         Args:
             campaign_id: The ID of the campaign to nudge.
