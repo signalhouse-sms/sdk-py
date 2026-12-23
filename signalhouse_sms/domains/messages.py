@@ -944,6 +944,7 @@ class Messages:
         status_callback_url: str | None = None,
         enable_shortlink: bool = False,
         filter_landlines_and_inactive_numbers: bool = False,
+        max_queue_seconds: int | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
         idempotency_key: str | None = None,
@@ -971,6 +972,7 @@ class Messages:
             status_callback_url: The URL to receive status callbacks.
             enable_shortlink: Whether to enable shortlink in the message.
             filter_landlines_and_inactive_numbers: Whether to filter out landline and inactive numbers before sending.
+            max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -1003,6 +1005,8 @@ class Messages:
         }
         if filter_landlines_and_inactive_numbers:
             body["filterLandlinesAndInactiveNumbers"] = True
+        if max_queue_seconds is not None:
+            body["maxQueueSeconds"] = max_queue_seconds
         if status_callback_url is not None:
             body["statusCallbackUrl"] = status_callback_url
         return self._sdk._request(
@@ -1161,6 +1165,7 @@ class Messages:
         enable_shortlink: bool = False,
         enable_compression: bool = True,
         filter_landlines_and_inactive_numbers: bool = False,
+        max_queue_seconds: int | None = None,
         images: list[BinaryIO | tuple] | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
@@ -1197,6 +1202,7 @@ class Messages:
             enable_shortlink: Whether to enable shortlink in the message.
             enable_compression: Whether to enable image compression for attachments.
             filter_landlines_and_inactive_numbers: Whether to filter out landline and inactive numbers before sending.
+            max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
             images: Image files to attach to the MMS message. Each can be a file-like object
                     or a tuple of (filename, file_object, content_type).
             token: Optional bearer token for authentication.
@@ -1223,6 +1229,8 @@ class Messages:
 
         if filter_landlines_and_inactive_numbers:
             form_data["filterLandlinesAndInactiveNumbers"] = "true"
+        if max_queue_seconds is not None:
+            form_data["maxQueueSeconds"] = str(max_queue_seconds)
 
         if isinstance(recipient_phone_numbers, list):
             form_data["recipientPhoneNumber"] = json.dumps(recipient_phone_numbers)
@@ -1264,6 +1272,7 @@ class Messages:
         enable_shortlink: bool = False,
         enable_compression: bool = True,
         filter_landlines_and_inactive_numbers: bool = False,
+        max_queue_seconds: int | None = None,
         images: list[BinaryIO | tuple] | None = None,
         token: str | None = None,
         headers: dict[str, str] | None = None,
@@ -1296,6 +1305,7 @@ class Messages:
             enable_shortlink: Whether to enable shortlink in the message.
             enable_compression: Whether to enable image compression for attachments.
             filter_landlines_and_inactive_numbers: Whether to filter out landline and inactive numbers before sending.
+            max_queue_seconds: Longest time in seconds (60 to 86400) the message may wait in the queue; if still queued after that it is marked FAILED instead of sent. Default: no limit.
             images: Image files to attach to the MMS message. Each can be a file-like object
                     or a tuple of (filename, file_object, content_type).
             token: Optional bearer token for authentication.
@@ -1322,6 +1332,8 @@ class Messages:
 
         if filter_landlines_and_inactive_numbers:
             form_data["filterLandlinesAndInactiveNumbers"] = "true"
+        if max_queue_seconds is not None:
+            form_data["maxQueueSeconds"] = str(max_queue_seconds)
 
         if isinstance(recipient_phone_numbers, list):
             form_data["recipientPhoneNumber"] = json.dumps(recipient_phone_numbers)

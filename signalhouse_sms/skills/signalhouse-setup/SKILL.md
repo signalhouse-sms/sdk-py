@@ -70,17 +70,87 @@ of its own: every call is forwarded to the API with the caller's own token, so a
 exactly what that token can do and nothing more.
 
 - **Claude (web, Desktop, mobile): connect with OAuth.** Settings > Connectors > Add custom
-  connector, paste the URL, leave the client ID and secret blank, then log in to Signal House and
-  approve. No API key is copied anywhere. This is the path to recommend to a person.
-- **Clients configured by file or command (Claude Code, Cursor and similar):** send an API key as a
-  bearer header, e.g.
-  `claude mcp add --transport http signalhouse https://mcp.signalhouse.io/mcp --header "Authorization: Bearer <API key>"`.
-  Claude Code can also do the OAuth flow: add it without the header and authenticate from `/mcp`.
+  connector, paste the URL, leave the client ID and secret blank, then log in to Signal House,
+  check the access listed on the consent screen and approve. No API key is copied anywhere. This is the path to recommend to a person.
+- **Claude Code: connect with an API key, not OAuth.** Signal House refuses Claude Code's OAuth
+  sign-in, because it registers with only a loopback redirect URI under a reserved vendor name. Do
+  not send a user to `/mcp` to authenticate. Follow the steps below.
+- **Other clients configured by file or command (Cursor and similar):** send an API key as a bearer
+  header.
+
+Only admins and developers can create API keys. Billing and standard users should use the Claude
+OAuth connector above (web, Desktop, mobile) instead.
+
+### Claude Code with an API key
+
+For bash or zsh on macOS or Linux only. The user runs this line in their own terminal, from the project
+folder, on its own, because anything pasted after it is read as the key. A shell where an earlier
+version of these steps was run may still have the key exported; run `unset SIGNALHOUSE_API_KEY` there
+first.
+
+Before the user runs it: this line needs a workstation without a `managed-mcp.json` file
+(`/Library/Application Support/ClaudeCode/` on macOS, `/etc/claude-code/` on Linux). Where an
+organization has deployed one, Claude Code refuses `--strict-mcp-config`, so send the user to their MCP
+administrator and do not have them enter a key.
+
+```bash
+(set +ax; unset SIGNALHOUSE_API_KEY signalhouse_key; trap 'stty echo' EXIT; trap 'exit 130' INT; trap '' TSTP; stty -echo && printf 'Paste the API key, press Enter: ' && read -r signalhouse_key && stty echo && echo && trap - EXIT INT TSTP && CLAUDE_CODE_AUTO_CONNECT_IDE=false claude --tools "" --setting-sources user --settings '{"disableAllHooks": true}' --strict-mcp-config --mcp-config <(printf '{"mcpServers":{"signalhouse":{"type":"http","url":"https://mcp.signalhouse.io/mcp","headers":{"Authorization":"Bearer %s"}}}}' "$signalhouse_key"))
+```
+
+It turns off terminal echo and then asks for the key: wait for the prompt, paste the key and press
+Enter, and Claude Code starts with it. The key is not shown or written to shell history. A key pasted
+before the prompt appears would be shown. The `trap` commands turn echo back on if the line stops early
+and make Ctrl+Z do nothing at the prompt, because resuming would show the key. They are cleared before
+Claude Code starts, so Ctrl+Z works there as usual. Ctrl+D or Ctrl+C at the prompt starts nothing. Enter
+on an empty line starts Claude Code with an empty token, and the calls fail.
+
+The key is never exported. It stays in an unexported variable of a subshell (the parentheses), and
+`<(printf ...)` hands Claude Code the MCP configuration through a pipe, so the key is in no environment,
+command-line argument or file. `set +ax` turns off
+auto-export and command tracing in the subshell, which would otherwise export or print it. Keep that form: do not turn it into an `export`, a
+`${SIGNALHOUSE_API_KEY}` reference or a config file on disk. Claude Code's subprocess environment scrub
+(`CLAUDE_CODE_SUBPROCESS_ENV_SCRUB`) is not a substitute: in a test on Claude Code 2.1.356 it also
+emptied the `${SIGNALHOUSE_API_KEY}` reference in the MCP header.
+
+Run the line again each time you start a session (quit a running one first).
+
+Keep the variable and all of the flags on `claude`. They limit what the session that holds the key can
+load and do:
+
+- `--tools ""` turns off Claude Code's built-in tools, such as file reading, search, editing and shell
+  commands. This line skips the project's deny rules (below), so a file tool could otherwise read a file
+  such as `.env` that the project blocks. The Signal House MCP tools still work.
+- `CLAUDE_CODE_AUTO_CONNECT_IDE=false` stops the automatic connection from an IDE terminal, which would
+  send Claude the text selected in the editor. Do not run `/ide` in this session.
+- `--strict-mcp-config` with `--mcp-config` loads only the server written in the line, not the
+  project's `.mcp.json` or any stored entry.
+- `--setting-sources user` skips the project's `.claude/settings.json` and `.claude/settings.local.json`,
+  so their hooks, `env` values and `apiKeyHelper` command do not apply. The project's permission rules in
+  those files do not apply in this session either.
+- `--settings '{"disableAllHooks": true}'` turns off the user's own and plugin hooks for this session.
+  Hooks that an organization enforces through managed settings still run.
+
+This session is for Signal House calls only: Claude cannot read project files, run commands or write code
+in it. For that work, the user starts `claude` normally in a separate terminal, without the key. The deny
+rules do not stop the user's own `@` file mentions here, so tell them not to `@`-mention a secrets file.
+
+**Never put a real key inside a command, and never ask the user to paste one into the chat.**
+
+### OAuth connections
 
 What an OAuth connection can and cannot do:
 
-- **It acts as the user who approved it, with that user's full role.** Scopes are not enforced, so
-  do not tell a customer a connection is "read-only" or limited to part of the account.
+- **It acts as the user who approved it. Scopes limit it on the core API, not on Voice.** Scopes narrow
+  that user's role and never widen it: on the core API, a grant of only `read` cannot write. A grant
+  that was not narrowed has full access: the user's role, apart from what every connector is refused,
+  such as billing, subscription and AI Agent writes. **A new authorization with no recognised scope is
+  also full access**, so tell the user to check the consent screen before approving: it lists the scopes
+  or says the grant is full access. Do not assume which scopes a connection has. On a 403 that names a
+  missing scope, have the user reconnect, with the client requesting every scope it needs, including
+  that one.
+- **The Voice service does not check scope yet.** A connector token reaches `/voice` with the user's
+  full role, so even a `read`-only grant can write there. Do not offer a narrowed grant as protection
+  for Voice.
 - **It cannot mint credentials or manage the login.** Routes under `/user` and `/auth` refuse a
   connector token with a **403**, so an agent on an OAuth connection cannot create service users or
   API keys. A 403 there is by design, not a bug to work around; create keys in the portal.

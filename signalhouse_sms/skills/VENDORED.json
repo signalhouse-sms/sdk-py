@@ -1,6 +1,6 @@
 {
   "source": "agent-skills",
-  "ref": "v0.4.0",
+  "ref": "v0.6.4",
   "skills": [
     "signalhouse-10dlc",
     "signalhouse-advisor",
@@ -15,7 +15,7 @@
     "signalhouse-10dlc/references/tcr-rejection-causes.md": "312d754c55dfdf8e21d085724728ae4b2288d7b485fba1c61c78f94a42780e8c",
     "signalhouse-advisor/SKILL.md": "5e5070dc4742a1fe0195989471f809170c30fd7d8f63c33e4778215a2a446146",
     "signalhouse-numbers/SKILL.md": "f996be53809ea2f90e49b32452f162eeff5369056e1f63e422b8fdb46d2896ff",
-    "signalhouse-setup/SKILL.md": "ca87a6d71f3f82614b83ad283971385fc55c13c097b76595b1b85def235373ec",
+    "signalhouse-setup/SKILL.md": "bbd580781af82ed75a24336990719a8765b8384668d29d430d2a2b51b24fd0ba",
     "signalhouse-sms/SKILL.md": "ec7ed8985ad590b0ab5d40c9ddb003eb8cbc566a1309ac5e330f570e0404ec42",
     "signalhouse-webhooks/SKILL.md": "4806f0cff0c05dee490103e1ba42de784bc270b3111da4d285784ea1ecbbed94"
   }
