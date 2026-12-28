@@ -109,6 +109,79 @@ class OnboardingAdmin:
             idempotency_key=idempotency_key,
         )
 
+    def set_default_dca(
+        self,
+        group_id: str,
+        default_dca: str,
+        *,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Set the carrier connection (``infobip`` or ``sinch``) for a group's new numbers and campaigns. Staff-only.
+
+        Existing numbers and campaigns stay where they are.
+
+        Args:
+            group_id: The ID of the group whose default carrier connection to set.
+            default_dca: The carrier connection for the group's new numbers and campaigns ("infobip" or "sinch").
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict with the updated onboarding record.
+
+        Raises:
+            SignalHouseValidationError: If group_id or default_dca is missing.
+        """
+        self._sdk._require({"groupId": group_id, "defaultDca": default_dca})
+        safe_group_id = quote(str(group_id), safe="")
+        return self._sdk._request(
+            f"/group/onboarding/{safe_group_id}/default-dca",
+            method="PUT",
+            body={"defaultDca": default_dca},
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def set_account_team(
+        self,
+        group_id: str,
+        account_team: dict[str, str | None],
+        *,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Set or clear a group's account owner and customer success manager. Staff-only.
+
+        Args:
+            group_id: The ID of the group whose account team to set.
+            account_team: The assignments to change: accountOwnerUserId, crmUserId or both. Each is the ID of an active
+                staff user, or None to clear it. A key left out keeps its value.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict with the updated onboarding record.
+
+        Raises:
+            SignalHouseValidationError: If group_id or account_team is missing.
+        """
+        self._sdk._require({"groupId": group_id, "accountTeam": account_team})
+        safe_group_id = quote(str(group_id), safe="")
+        return self._sdk._request(
+            f"/group/onboarding/{safe_group_id}/account-team",
+            method="PUT",
+            body=account_team,
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
     def add_pricing_comment(
         self,
         group_id: str,

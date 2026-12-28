@@ -279,6 +279,7 @@ class Groups:
             id: The ID of the group to update.
             group_data: The data for the group, including required fields such as groupName.
                 Optional CNP fields: cspId (str | None), defaultCnpSubgroupId (str | None).
+                Staff only: enableAutoStartStopHelpResponse (bool); False stops the group's automatic STOP, START and HELP replies, and is refused unless the group has a signed Opt-Out Handling Attestation.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
