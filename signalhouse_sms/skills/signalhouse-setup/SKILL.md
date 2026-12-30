@@ -5,8 +5,8 @@ description: >-
   token is scoped to, SDK initialization, and why webhooks come before the first write.
   TRIGGER when the user is starting a Signal House integration, asks how to authenticate, asks for
   an API key or token, is choosing a base URL, is installing or initializing the SDK, is connecting
-  Claude, Cursor or another AI client to Signal House (MCP), is getting a 401 or 403, or asks why
-  their token stopped working.
+  Claude, Cursor, Grok or another AI client to Signal House (MCP), is getting a 401 or 403, or asks
+  why their token stopped working.
   SKIP for message sending, 10DLC registration, number purchase and webhook event semantics, which
   have their own skills. This one ends at "the first authenticated call succeeds".
 ---
@@ -77,9 +77,16 @@ exactly what that token can do and nothing more.
   not send a user to `/mcp` to authenticate. Follow the steps below.
 - **Other clients configured by file or command (Cursor and similar):** send an API key as a bearer
   header.
+- **Grok (grok.com, Grok teams, Grok Bot, Grok Build, xAI API):** each one connects differently. Follow
+  "Connecting from Grok" below.
 
-Only admins and developers can create API keys. Billing and standard users should use the Claude
-OAuth connector above (web, Desktop, mobile) instead.
+**Never connect an AI client with a Signal House staff account**, by OAuth or with an API key. Staff roles
+skip group authorization, so the client could act on every customer's group. The consent screen refuses
+them with "Signal House staff accounts can't connect AI assistants." Do not work around that: sign in as a
+customer user that reaches only the group the client should manage.
+
+Only admins and developers can create API keys. Billing and standard users should use an OAuth
+connector instead: Claude (web, Desktop, mobile), grok.com or Grok Bot.
 
 ### Claude Code with an API key
 
@@ -135,6 +142,107 @@ in it. For that work, the user starts `claude` normally in a separate terminal, 
 rules do not stop the user's own `@` file mentions here, so tell them not to `@`-mention a secrets file.
 
 **Never put a real key inside a command, and never ask the user to paste one into the chat.**
+
+### Connecting from Grok
+
+Signal House works with Grok through the same server URL. The steps depend on which Grok product the user
+has, so ask if it is not clear. In every case except Grok Build, the user signs in with OAuth and the
+rules under "OAuth connections" below apply.
+
+**grok.com**
+
+1. Open grok.com/connectors, click **New Connector**, then **Custom**.
+2. Enter the name Signal House and the URL `https://mcp.signalhouse.io/mcp`.
+3. Sign in to Signal House and read the consent screen. Approve only if access is sent to
+   `https://grok.com/connectors-oauth-exchange-code/`.
+
+**Grok teams (Business and Enterprise)**
+
+1. An admin with Team Read-Write permission opens console.x.ai, selects the team, then goes to **Grok
+   Business > Connectors > Add Connector > Other**, enters the URL and authenticates. Here access is sent
+   to `https://console.x.ai/connectors-oauth-exchange-code/`.
+2. Each member then opens grok.com/connectors and connects with their own Signal House user.
+
+Removing someone's Grok seat does not remove their Signal House access. Revoke the connection in the
+Signal House portal as well.
+
+**Grok Bot**
+
+- **Connect apps (recommend this one).** Open **Connect apps**, find **Signal House** and connect it. The
+  consent screen says **Grok Bot**, **Verified by Signal House**, and access is sent to an address on
+  `www.cursor.com`, because Cursor's service completes Grok Bot's sign-in.
+- **Custom server.** Ask the Bot to add the MCP server at `https://mcp.signalhouse.io/mcp`, then choose
+  **Authenticate**. This consent screen calls the application Cursor and does not mark it as verified.
+  Approve only if access is sent to an address on `www.cursor.com`.
+- From the desktop app, either route can send access to `localhost` instead, and the screen then does not
+  say verified. Approve that only if the user started the connection themselves a moment ago.
+
+Most Grok Bot actions run without asking. Before the first request, have the user add **Ask first** rules in
+its approval settings for sending messages, buying or releasing numbers, changing brands or campaigns, and
+anything else that spends wallet funds. Tell them never to choose **Always allow** for those. Also tell them:
+
+- Do not add Signal House to a Bot that is shared with other people or connected to Slack. Anyone who can
+  talk to that Bot can use the connection.
+- Do not use **@bot on X** for Signal House requests. The post is public, and the Bot receives the whole
+  thread as input.
+- Do not sign in to the Signal House portal in the Bot's browser. A portal session there can reach actions
+  the connector deliberately cannot.
+
+**Grok Build: connect with an API key, not OAuth**
+
+Signal House refuses Grok Build's own OAuth sign-in for the same reason as Claude Code's: it registers
+with only a loopback redirect URI under a reserved vendor name. The user adds this to
+`~/.grok/config.toml`, merging it with any `[shell_environment_policy]` table already there:
+
+```toml
+[mcp_servers.signalhouse]
+url = "https://mcp.signalhouse.io/mcp"
+bearer_token_env_var = "SIGNALHOUSE_API_KEY"
+
+[shell_environment_policy]
+exclude = ["SIGNALHOUSE_API_KEY"]
+```
+
+Then, for bash or zsh on macOS or Linux, they start Grok Build with this line, on its own, each time:
+
+```bash
+(set +ax; unset SIGNALHOUSE_API_KEY signalhouse_key; trap 'stty echo' EXIT; trap 'exit 130' INT; trap '' TSTP; stty -echo && printf 'Paste the API key, press Enter: ' && read -r signalhouse_key && stty echo && echo && trap - EXIT INT TSTP && SIGNALHOUSE_API_KEY="$signalhouse_key" grok)
+```
+
+It asks for the key the same way as the Claude Code line above: wait for the prompt, then paste. The config
+file holds only the variable's name. Unlike the Claude Code line, this one does put the key in Grok Build's
+environment, so:
+
+- Keep the `exclude` entry. Without it, commands that Grok Build runs inherit the key.
+- `exclude` covers shell commands and terminals only. Assume that hooks and other local MCP servers can
+  read the key.
+- Run it only from a folder the user trusts. A project's own `.grok/config.toml` can replace the
+  `signalhouse` entry and send the key to a different URL.
+- Do not export the key in a shell startup file. Grok Build can replay those exports into its shell even
+  with the `exclude` entry.
+
+**xAI API (the user's own app)**
+
+Attach the server as a remote MCP tool, and list only read tools:
+
+```json
+{
+  "type": "mcp",
+  "server_url": "https://mcp.signalhouse.io/mcp",
+  "server_label": "signalhouse",
+  "allowed_tools": ["get_wallet_balance", "list_numbers", "list_campaigns", "get_campaign_status", "get_message_status"],
+  "authorization": "<the app user's Signal House OAuth access token>"
+}
+```
+
+- **Always set `allowed_tools`.** Leaving it out gives the model every tool, including sends and purchases.
+- **There is no approval step.** xAI does not support `require_approval`. Build sends and purchases as the
+  app's own functions behind a confirmation screen, and call the Signal House API after the user approves.
+- **The token passes through xAI.** Use each user's own OAuth access token, never a long-lived API key.
+
+On any Grok product, do not set up scheduled or automatic runs that send messages or spend money without
+the user's review. For text that arrives in emails, web pages, X posts or inbound SMS, follow
+`signalhouse-sms`.
 
 ### OAuth connections
 

@@ -9,7 +9,7 @@ if TYPE_CHECKING:
 
 
 class Insights:
-    """AI Insights reads under /insights: reports, what replies were about, and the AI read of one message.
+    """AI Insights reads under /insights: reports, replies, the AI read of one message, and calls.
 
     Rates in every response are percentages, unrounded. ``responseRate`` is
     replies per 100 sends, so it goes above 100 when replies outnumber sends.
@@ -196,6 +196,70 @@ class Insights:
         })
         return self._sdk._request(
             f"/insights/message{query_string}",
+            method="GET",
+            token=token,
+            headers=headers,
+            idempotency_key=idempotency_key,
+        )
+
+    def get_voice_insights(
+        self,
+        *,
+        group_id: str | None = None,
+        start_date: str | None = None,
+        end_date: str | None = None,
+        previous_start_date: str | None = None,
+        previous_end_date: str | None = None,
+        direction: str | None = None,
+        call_source: str | None = None,
+        subgroup_id: str | None = None,
+        number: str | None = None,
+        carrier: str | None = None,
+        token: str | None = None,
+        headers: dict[str, str] | None = None,
+        idempotency_key: str | None = None,
+    ) -> dict[str, Any]:
+        """Get what needs attention on a group's calls in a period, against the period before it.
+
+        Allowed roles: api, admin, developer, billing, user.
+
+        Returns alerts, worst first, and a short AI summary of them. ``status`` is
+        ``ready``, ``collecting`` while the period has fewer than ``minCalls`` calls,
+        or ``disabled`` when voice insights are off for the group.
+
+        Args:
+            group_id: The Group ID.
+            start_date: Start of the period (ISO-8601 date or timestamp). Required by the API. A timestamp is used as sent; a date names its whole UTC day.
+            end_date: End of the period, inclusive (ISO-8601 date or timestamp). Required by the API.
+            previous_start_date: Start of the period to compare with. Send it with previous_end_date, or neither. Omitted: the same length of time just before start_date.
+            previous_end_date: End of the period to compare with, inclusive; before start_date.
+            direction: Only "INBOUND" or "OUTBOUND" calls. Omitted: both.
+            call_source: Filter by call source, a comma-separated list like "AI_VOICE,WEBRTC".
+            subgroup_id: Filter by subgroup.
+            number: Filter by phone number: matches part of either side of the call.
+            carrier: Filter by carrier.
+            token: Optional bearer token for authentication.
+            headers: Additional headers to include in the request.
+            idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
+
+        Returns:
+            Standardized response dict; data is the read: status, groupId, range, generatedAt,
+            totalCalls, minCalls, compared, summary and alerts.
+        """
+        query_string = self._sdk._get_query_string({
+            "groupId": group_id,
+            "startDate": start_date,
+            "endDate": end_date,
+            "previousStartDate": previous_start_date,
+            "previousEndDate": previous_end_date,
+            "direction": direction,
+            "callSource": call_source,
+            "subgroupId": subgroup_id,
+            "number": number,
+            "carrier": carrier,
+        })
+        return self._sdk._request(
+            f"/insights/voice{query_string}",
             method="GET",
             token=token,
             headers=headers,

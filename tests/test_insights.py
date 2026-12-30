@@ -108,6 +108,30 @@ class InsightsContracts(unittest.TestCase):
             self.domain.get_message_insight(group_id="G0000001", id="")
         self.assertEqual(len(self.client.calls), 1)
 
+    def test_voice_reads_insights_voice(self):
+        self.domain.get_voice_insights(
+            group_id="G0000001",
+            start_date="2026-12-08",
+            end_date="2026-12-14",
+            previous_start_date="2026-12-01",
+            previous_end_date="2026-12-07",
+            direction="OUTBOUND",
+            call_source="AI_VOICE",
+            subgroup_id="S0000001",
+            number="15555550100",
+            carrier="Verizon",
+            token="session",
+        )
+        path, request = self.client.calls[-1]
+        self.assertEqual(
+            path,
+            "/insights/voice?groupId=G0000001&startDate=2026-12-08&endDate=2026-12-14"
+            "&previousStartDate=2026-12-01&previousEndDate=2026-12-07&direction=OUTBOUND&callSource=AI_VOICE"
+            "&subgroupId=S0000001&number=15555550100&carrier=Verizon",
+        )
+        self.assertEqual(request["method"], "GET")
+        self.assertEqual(request["token"], "session")
+
 
 if __name__ == "__main__":
     unittest.main()

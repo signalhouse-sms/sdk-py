@@ -575,6 +575,16 @@ INSIGHTS  (signal_house.insights)
     template figures for the last 7 days. status is ready or disabled.
     Required: id.
 
+  get_voice_insights(*, group_id=None, start_date=None, end_date=None,
+                     previous_start_date=None, previous_end_date=None,
+                     direction=None, call_source=None, subgroup_id=None,
+                     number=None, carrier=None, token=None, headers=None)
+    GET /insights/voice. What needs attention on a group's calls in a period,
+    against the period before it: alerts, worst first, and a short AI summary.
+    A timestamp is used as sent; a date names its whole UTC day. Without a
+    previous period, the same length of time just before is compared. status is
+    ready, collecting or disabled. Required by the API: start_date, end_date.
+
 
 LANDINGS  (signal_house.landings)
 --------------------------------------------------------------------------------

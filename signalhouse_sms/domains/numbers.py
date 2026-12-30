@@ -649,6 +649,8 @@ class Numbers:
     ) -> dict[str, Any]:
         """Submit a port-in request for one or more phone numbers from another provider.
 
+        Answers 400 if ``subGroupId`` is sent and is not a subgroup of the request's ``groupId``.
+
         Args:
             number_data: The port-in request data including owner info, address, phone numbers, and signature.
             token: Optional bearer token for authentication.

@@ -180,7 +180,11 @@ class Billing:
             auto_recharge_threshold: The threshold amount for auto-recharge to trigger.
             auto_recharge_to_amount: The amount to recharge to when auto-recharge is triggered.
             primary_payment_method_id: The ID of the primary payment method for auto-recharge.
+                Must already be attached to the group's billing customer (see
+                add_payment_method), otherwise 400.
             secondary_payment_method_id: The ID of the secondary payment method if primary fails.
+                Must already be attached to the group's billing customer (see
+                add_payment_method), otherwise 400.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
@@ -261,6 +265,8 @@ class Billing:
             group_id: The ID of the group to add funds to.
             amount: The amount to add in microdollars (e.g., $10 would be 10000000).
             payment_method_id: The ID of the payment method to use for adding funds.
+                Must already be attached to the group's billing customer (see
+                add_payment_method), otherwise 400.
             token: Optional bearer token for authentication.
             headers: Additional headers to include in the request.
             idempotency_key: Sent as the Idempotency-Key header; a retry with the same key and request replays the first response.
